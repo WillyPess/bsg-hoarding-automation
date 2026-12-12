@@ -93,7 +93,7 @@ def test_no_secrets_in_config(data):
 def test_home_page_uses_the_base_template(client):
     r = client.get("/")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
-    assert "<title>" in r.text and "BSG Hoarding" in r.text
+    assert "<title>" in r.text and "engAI" in r.text
     assert '/static/style.css' in r.text
 
 
@@ -101,11 +101,11 @@ def test_footer_and_menu_keep_internals_on_the_health_page(client, data):
     gus = client
     html = gus.get("/jobs").text
     nav = re.search(r"<nav>(.*?)</nav>", html, re.S).group(1)
-    assert re.findall(r'href="([^"]+)"', nav) == ["/jobs", "/jobs/new", "/dashboard", "/activity"]   # the engenai sidebar
-    assert "/health" not in html and "/examples" not in nav                                        # Health: by its address
+    assert re.findall(r'href="([^"]+)"', nav) == ["/dashboard", "/jobs", "/activity", "/quotes", "/materials", "/team", "/rates", "/health"]   # the engenai sidebar
+    assert "/examples" not in nav                                                                     # System (/health) is in the admin menu
     assert str(data) not in html and "AI reviewer" not in html and "<footer>" not in html
     health = gus.get("/health").text                                     # still there, by its address
-    assert str(data) in health and "AI reviewer: off" in health
+    assert str(data) in health and 'data-ai="off"' in health
 
 
 def test_start_script():

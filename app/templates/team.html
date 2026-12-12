@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Team · engAI{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Team</h1><p class="sub">{{ people|length }} user{{ "s" if people|length != 1 }} and what each one has done</p></div></header>
+<div class="body">
+  <div class="tablebox">
+    <table class="list">
+      <thead><tr><th>Name</th><th>Role</th><th class="r">Jobs created</th><th class="r">PDFs generated</th><th class="r">Fixes</th><th class="r">Sign-ins</th><th>Last active</th></tr></thead>
+      <tbody>{% for p in people %}<tr data-user="{{ p.name }}"><td><b>{{ p.name|capitalize }}</b></td><td><span class="chip draft">{{ p.role|capitalize }}</span></td><td class="r mono">{{ p.jobs }}</td><td class="r mono">{{ p.runs }}</td><td class="r mono">{{ p.fixes }}</td><td class="r mono">{{ p.logins }}</td><td class="small">{{ p.last }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top: 14px;">New users are added on the server: <code>python -m app.users add name --role estimator|manager</code>. Every action is in <a href="/activity">Activity</a>.</p>
+</div>
+{% endblock %}

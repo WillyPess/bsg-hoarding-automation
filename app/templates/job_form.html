@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ "New job" if mode == "new" else "Fix job: " ~ v.title }} · BSG Hoarding{% endblock %}
+{% block title %}{{ "New job" if mode == "new" else "Fix job: " ~ v.title }} · engAI{% endblock %}
 {% macro err(f) %}{% if problems.get(f) %}<p class="field-error" id="err-{{ f }}">{{ problems[f]|join("; ") }}</p>{% endif %}{% endmacro %}
 {% macro length(f, hint="", unit="m") %}
   <div class="field{{ ' has-error' if problems.get(f) }}">

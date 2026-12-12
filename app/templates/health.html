@@ -1,15 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Health · BSG Hoarding{% endblock %}
+{% block title %}System · engAI{% endblock %}
 {% block content %}
-<h1>Health</h1>
-<p class="{{ 'ok' if ok else 'fail' }}">{{ "Everything is ready." if ok else "Something needs fixing before jobs can run." }}</p>
-<table>
-  <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
-  <tbody>
-  {% for c in checks %}
-    <tr><td>{{ c.name }}</td><td class="{{ c.level }}">{{ {"ok": "ok", "warn": "WARN", "fail": "FAIL"}[c.level] }}</td><td>{{ c.detail }}</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-<p class="small">Data folder: {{ settings.data_dir }} · AI reviewer: {{ "on" if settings.ai.enabled else "off" }} · Model: {{ settings.ai.model }} · Caps: ${{ "%.2f"|format(settings.ai.cap_per_job_usd) }} per job, ${{ "%.2f"|format(settings.ai.cap_per_month_usd) }} per month · <a href="/health.json">JSON</a></p>
+{% set n_warn = checks|selectattr("level", "equalto", "warn")|list|length %}
+{% set n_fail = checks|selectattr("level", "equalto", "fail")|list|length %}
+<header class="page"><div><h1>System</h1>
+  <p class="sub">{{ ("Ready, with " ~ n_warn ~ " warning" ~ ("s" if n_warn > 1 else "") ~ " below.") if ok and n_warn else "Everything is ready." if ok else "Something needs fixing before jobs can run." }}</p></div>
+  <div class="actions"><a class="button ghost" href="/health.json">JSON</a></div></header>
+<div class="body">
+  <div class="tiles">
+    <div class="tile" data-tile="status"><div class="k">Status</div><div class="v">{% if not ok %}<span class="chip failed">Failing</span>{% elif n_warn %}<span class="chip todo">Check</span>{% else %}<span class="chip done">Ready</span>{% endif %}</div></div>
+    <div class="tile" data-tile="checks"><div class="k">Checks passed</div><div class="v">{{ checks|length - n_warn - n_fail }} / {{ checks|length }}</div></div>
+    <div class="tile" data-tile="ai"><div class="k">AI reviewer</div><div class="v">{{ "On" if settings.ai.enabled else "Off" }}</div></div>
+    <div class="tile" data-tile="caps"><div class="k">AI cap per month</div><div class="v">${{ "%.2f"|format(settings.ai.cap_per_month_usd) }}</div></div>
+  </div>
+  <div class="panel flush">
+    <table class="list">
+      <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody>{% for c in checks %}
+        <tr><td>{{ c.name }}</td>
+          <td>{% if c.level == "ok" %}<span class="chip done">OK</span>{% elif c.level == "warn" %}<span class="chip todo">WARN</span>{% else %}<span class="chip failed">FAIL</span>{% endif %}</td>
+          <td class="small wrap">{{ c.detail }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="panel" style="margin-top: 18px;">
+    <h3>Settings</h3>
+    <table class="list settings">
+      <tr><td class="small">Data folder</td><td class="small wrap">{{ settings.data_dir }}</td></tr>
+      <tr><td class="small">AI reviewer</td><td data-ai="{{ "on" if settings.ai.enabled else "off" }}">{{ "On" if settings.ai.enabled else "Off" }}</td></tr>
+      <tr><td class="small">Model</td><td class="small wrap">{{ settings.ai.model }}</td></tr>
+      <tr><td class="small">Caps</td><td>${{ "%.2f"|format(settings.ai.cap_per_job_usd) }} per job, ${{ "%.2f"|format(settings.ai.cap_per_month_usd) }} per month</td></tr>
+      <tr><td class="small">Version</td><td class="small wrap">engAI v{{ app_version }}</td></tr>
+    </table>
+  </div>
+</div>
 {% endblock %}
