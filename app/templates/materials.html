@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Materials · engAI{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Materials</h1><p class="sub">What went out to site, spares included, from each job's latest run</p></div></header>
+<div class="body">
+  <div class="panel">
+    <h3>Total sent</h3>
+    <div class="mat">{% for label, v in totals %}<div data-mat="{{ label|lower }}"><div class="k">{{ label }}</div><div class="v">{{ v }}</div></div>{% endfor %}</div>
+  </div>
+  <div class="panel flush">
+    {% if jobs %}
+    <table class="list">
+      <thead><tr><th>Job</th>{% for c in cols %}<th class="r">{{ c }}</th>{% endfor %}<th>Date</th></tr></thead>
+      <tbody>{% for j in jobs %}<tr><td><a class="job" href="{{ j.url }}">{{ j.title }}</a> <span class="tag">{{ j.site }}</span></td>{% for v in j.cells %}<td class="r mono">{{ v }}</td>{% endfor %}<td class="small">{{ j.when }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="small" style="padding: 20px 22px; margin: 0;">No jobs with PDFs yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

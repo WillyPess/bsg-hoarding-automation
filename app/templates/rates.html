@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Rates &amp; rules · engAI{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Rates &amp; rules</h1><p class="sub">The numbers the engine uses, read from rules.json. {{ n_provisional }} still to confirm with Gus.</p></div></header>
+<div class="body">
+  <div class="split">
+    <div class="panel">
+      <h3>Rate card</h3>
+      <p class="small" style="margin-top: -6px;">{{ card }}, ex GST per lineal metre. GST {{ gst }}.</p>
+      <table class="counts">
+        {% for b in bands %}<tr><th>{{ b.label }} {% if b.note %}<span class="small">{{ b.note }}</span>{% endif %}</th><td>{{ b.rate }}</td></tr>{% endfor %}
+      </table>
+      <h3 style="margin-top: 22px;">Extras and terms</h3>
+      <table class="counts">
+        {% for e in extras %}<tr><th>{{ e.label }}</th><td>{{ e.value }}</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="panel">
+      <h3>Counterweights per upright</h3>
+      <table class="counts">
+        <tr><th class="small">Height up to</th><td class="small">Weights</td><td class="small">Centres</td></tr>
+        {% for m in matrix %}<tr><th>{{ m.max_height }} m</th><td>{{ m.weights }}</td><td>{{ m.centres }} m</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+  <div class="panel flush" style="margin-top: 18px;">
+    <table class="list">
+      <thead><tr><th>Area</th><th>Rule</th><th class="r">Value</th><th>Status</th><th>Source</th></tr></thead>
+      <tbody>{% for r in rules %}<tr><td class="small">{{ r.section }}</td><td>{{ r.name }}</td><td class="r mono">{{ r.value }}</td>
+        <td>{% if r.provisional %}<span class="chip todo">To confirm</span>{% else %}<span class="chip done">Confirmed</span>{% endif %}</td>
+        <td class="small" style="white-space: normal; min-width: 18rem;">{{ r.source }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

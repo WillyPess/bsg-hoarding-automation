@@ -3,25 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}BSG Hoarding{% endblock %}</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <title>{% block title %}engAI{% endblock %}</title>
+  <meta name="theme-color" content="#121317">
+  <link rel="icon" href="/static/engai-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="preload" href="/static/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/barlow-semicondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css?v={{ app_version }}.{{ css_v }}">
   {% block head %}{% endblock %}
 </head>
 <body class="{{ 'shell' if user else 'bare' }}">
   {% if user %}
   <aside class="side">
-    <div class="logo">LOGO</div>
+    <a class="brand" href="/jobs" aria-label="engAI, jobs"><img src="/static/engai-mark.svg" alt="" width="34" height="34"><span><span class="word">eng<b>AI</b></span><span class="by">BSG hoarding jobs</span></span></a>
     <nav>
-      <a href="/jobs"{% if tab == "jobs" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Jobs</a>
-      <a href="/jobs/new"{% if tab == "new" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New job</a>
       <a href="/dashboard"{% if tab == "dashboard" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Dashboard</a>
+      <a href="/jobs"{% if tab == "jobs" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Jobs</a>
       <a href="/activity"{% if tab == "activity" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Activity</a>
+      <div class="nav-label">Admin</div>
+      <a href="/quotes"{% if tab == "quotes" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/></svg>Quotes</a>
+      <a href="/materials"{% if tab == "materials" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>Materials</a>
+      <a href="/team"{% if tab == "team" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 010 6M18 14c2 .5 3 2.5 3 5"/></svg>Team</a>
+      <a href="/rates"{% if tab == "rates" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M12 3v18M16 7H10a2.5 2.5 0 000 5h4a2.5 2.5 0 010 5H8"/></svg>Rates &amp; rules</a>
+      <a href="/health"{% if tab == "system" %} class="on"{% endif %}><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>System</a>
     </nav>
     <div class="me">
       <strong title="{{ user.name }} ({{ user.role }})">{{ user.name|capitalize }}</strong>
       <form method="post" action="/logout" class="who">
         <input type="hidden" name="csrf_token" value="{{ csrf }}">
         <button type="submit">Sign out</button>
+        <span class="ver" title="engAI version">v{{ app_version }}</span>
       </form>
     </div>
   </aside>

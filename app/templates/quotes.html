@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Quotes · engAI{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Quotes</h1><p class="sub">Every job with PDFs and a quote, from its latest run</p></div></header>
+<div class="body">
+  <div class="tiles">
+    <div class="tile" data-tile="quoted"><div class="k">Quoted ex GST</div><div class="v">{{ ex }}</div></div>
+    <div class="tile" data-tile="inc"><div class="k">Incl. GST</div><div class="v">{{ inc }}</div></div>
+    <div class="tile" data-tile="n"><div class="k">Jobs quoted</div><div class="v">{{ n }}</div></div>
+    <div class="tile" data-tile="avg"><div class="k">Average per job</div><div class="v">{{ avg }}</div></div>
+  </div>
+  {% if jobs %}
+  <div class="dash">
+    <div class="tablebox">
+      <table class="list">
+        <thead><tr><th>Job</th><th>Site</th><th class="r">Run</th><th class="r">Quote ex GST</th><th>Date</th></tr></thead>
+        <tbody>{% for j in jobs %}<tr><td><a class="job" href="{{ j.url }}">{{ j.title }}</a></td><td>{{ j.site }}</td><td class="r mono">{{ j.run }}</td><td class="r mono">{{ j.quote }}</td><td class="small">{{ j.when }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3>By site</h3>
+      <table class="counts">
+        {% for s in by_site %}<tr data-site="{{ s.site }}"><th>{{ s.site }} <span class="small">{{ s.n }} job{{ "s" if s.n != 1 }}, {{ s.lm }} lm</span></th><td>{{ s.ex }}</td></tr>{% endfor %}
+        <tr class="total"><th>Total ex GST</th><td>{{ ex }}</td></tr>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="panel"><p class="small">No quotes yet. Quotes appear here once a Pacific Fair job has PDFs.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

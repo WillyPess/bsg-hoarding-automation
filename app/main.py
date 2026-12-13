@@ -5,13 +5,14 @@ Every route depends on auth.require_user (login needed except on /login) and aut
 form's csrf_token), so a new page or form gets both without having to remember them."""
 import os
 import secrets
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import auth, db, health, pages_dash, pages_jobs, pages_runs, settings as S, storage, users
+from app import VERSION as app_version, auth, db, health, pages_admin, pages_dash, pages_jobs, pages_runs, settings as S, storage, users
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECURITY_HEADERS = {"X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin"}
@@ -26,6 +27,8 @@ def create_app(settings=None):
     app.state.settings = settings
     app.mount("/static", StaticFiles(directory=os.path.join(HERE, "static")), name="static")
     templates = Jinja2Templates(directory=os.path.join(HERE, "templates"))
+    templates.env.globals["app_version"] = app_version
+    templates.env.globals["css_v"] = int((Path(__file__).parent / "static" / "style.css").stat().st_mtime)   # new stylesheet, new URL
 
     @app.middleware("http")
     async def security_headers(request, call_next):
@@ -101,6 +104,7 @@ def create_app(settings=None):
     pages_jobs.add_routes(app, page, settings)
     pages_runs.add_routes(app, page, settings)
     pages_dash.add_routes(app, page, settings)
+    pages_admin.add_routes(app, page, settings)
 
     def report():
         cs = health.checks(settings)
@@ -109,7 +113,7 @@ def create_app(settings=None):
     @app.get("/health", response_class=HTMLResponse)
     def health_page(request: Request):
         cs, ok = report()
-        return page(request, "health.html", 200 if ok else 503, checks=cs, ok=ok)
+        return page(request, "health.html", 200 if ok else 503, checks=cs, ok=ok, tab="system")
 
     @app.get("/healthz")
     def healthz():

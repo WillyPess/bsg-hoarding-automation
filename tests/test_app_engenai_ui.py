@@ -72,8 +72,8 @@ def test_every_sign_in_is_recorded(app_s, gus):
 def test_sidebar(gus):
     html = gus.get("/dashboard").text
     side = re.search(r'<aside class="side">(.*?)</aside>', html, re.S).group(1)
-    assert "LOGO" in side and ">Gus<" in side and "Sign out" in side
-    assert re.findall(r'<a href="([^"]+)"', side) == ["/jobs", "/jobs/new", "/dashboard", "/activity"]
+    assert "engai-mark.svg" in side and ">Gus<" in side and "Sign out" in side
+    assert re.findall(r'<a href="([^"]+)"', side) == ["/dashboard", "/jobs", "/activity", "/quotes", "/materials", "/team", "/rates", "/health"]
     assert re.search(r'<a href="/dashboard" class="on">', side)
 
 
@@ -309,3 +309,10 @@ def test_healthz_is_public_and_says_nothing_else(app_s):
     r = TestClient(app_s[0]).get("/healthz", follow_redirects=False)
     assert r.status_code == 200 and r.json() == {"status": "ok"}
     assert TestClient(app_s[0]).get("/health.json", follow_redirects=False).status_code == 303    # the details need a login
+
+
+@pytest.mark.parametrize("path, title", [("/quotes", "Quotes"), ("/materials", "Materials"), ("/team", "Team"), ("/rates", "Rates")])
+def test_admin_pages(gus, path, title):
+    r = gus.get(path)
+    assert r.status_code == 200 and f"<h1>{title}" in r.text
+    assert re.search(rf'<a href="{path}" class="on">', r.text)
